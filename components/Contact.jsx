@@ -1,7 +1,6 @@
 'use client';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import emailjs from '@emailjs/browser';
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -15,54 +14,6 @@ export default function Contact() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState('');
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    setSubmitStatus('');
-
-    try {
-      // Send email using EmailJS
-      const result = await emailjs.send(
-        process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || 'YOUR_SERVICE_ID',
-        process.env.NEXT_PUBLIC_EMAILJS_CONTACT_TEMPLATE_ID || 'YOUR_CONTACT_TEMPLATE_ID',
-        {
-          fullName: formData.fullName,
-          email: formData.email,
-          phone: formData.phone,
-          subject: formData.subject,
-          legalMatter: formData.legalMatter,
-          message: formData.message,
-          // Timestamp
-          submittedAt: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
-        },
-        process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || 'YOUR_PUBLIC_KEY'
-      );
-
-      console.log('Contact form email sent:', result.text);
-      setSubmitStatus('success');
-      
-      // Reset form
-      setFormData({
-        fullName: '',
-        email: '',
-        phone: '',
-        subject: '',
-        legalMatter: '',
-        message: '',
-      });
-
-      // Auto-hide success message after 5 seconds
-      setTimeout(() => setSubmitStatus(''), 5000);
-      
-    } catch (error) {
-      console.error('Contact form email failed:', error);
-      setSubmitStatus('error');
-      setTimeout(() => setSubmitStatus(''), 5000);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -165,55 +116,28 @@ export default function Contact() {
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
           >
-            {/* Success/Error Messages */}
-            {submitStatus && (
-              <div className="mb-6">
-                {submitStatus === 'success' ? (
-                  <motion.div
-                    initial={{ opacity: 0, y: -20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="bg-green-50 border-l-4 border-green-500 p-4"
-                  >
-                    <div className="flex items-center">
-                      <svg className="w-5 h-5 text-green-500 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                      <div>
-                        <h3 className="text-sm font-semibold text-green-800">Message Sent Successfully! ✅</h3>
-                        <p className="text-xs text-green-700 mt-1">
-                          We'll get back to you within 24 hours.
-                        </p>
-                      </div>
-                    </div>
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    initial={{ opacity: 0, y: -20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="bg-red-50 border-l-4 border-red-500 p-4"
-                  >
-                    <div className="flex items-center">
-                      <svg className="w-5 h-5 text-red-500 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                      <div>
-                        <h3 className="text-sm font-semibold text-red-800">Submission Failed ❌</h3>
-                        <p className="text-xs text-red-700 mt-1">
-                          Please try again or call us at +91 96464 62270
-                        </p>
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-              </div>
-            )}
-
             <div className="bg-cream p-8 border-l-4 border-gold-600">
               <h3 className="text-2xl font-serif font-bold text-charcoal-900 mb-6">
                 Send us a Message
               </h3>
 
-              <form onSubmit={handleSubmit} className="space-y-5">
+              {/* Netlify Form - The magic happens with these attributes! */}
+              <form 
+                name="contact"
+                method="POST"
+                data-netlify="true"
+                netlify-honeypot="bot-field"
+                action="/success"
+                className="space-y-5"
+              >
+                {/* Hidden fields for Netlify */}
+                <input type="hidden" name="form-name" value="contact" />
+                <p className="hidden">
+                  <label>
+                    Don't fill this out if you're human: <input name="bot-field" />
+                  </label>
+                </p>
+
                 {/* Full Name */}
                 <div>
                   <label className="block text-sm font-semibold text-charcoal-900 mb-2">
@@ -292,15 +216,15 @@ export default function Contact() {
                     className="w-full px-4 py-3 bg-white border border-charcoal-900/20 text-charcoal-900 text-sm focus:outline-none focus:border-gold-600 transition-colors"
                   >
                     <option value="">Select Type</option>
-                    <option value="criminal-defense">Criminal Defense</option>
-                    <option value="ibc-insolvency">IBC & Insolvency</option>
-                    <option value="rera">RERA Matters</option>
-                    <option value="corporate-law">Corporate Law</option>
-                    <option value="civil-litigation">Civil Litigation</option>
-                    <option value="family-law">Family Law</option>
-                    <option value="property-law">Property Law</option>
-                    <option value="consultation">General Consultation</option>
-                    <option value="other">Other</option>
+                    <option value="Criminal Defense">Criminal Defense</option>
+                    <option value="IBC & Insolvency">IBC & Insolvency</option>
+                    <option value="RERA Matters">RERA Matters</option>
+                    <option value="Corporate Law">Corporate Law</option>
+                    <option value="Civil Litigation">Civil Litigation</option>
+                    <option value="Family Law">Family Law</option>
+                    <option value="Property Law">Property Law</option>
+                    <option value="General Consultation">General Consultation</option>
+                    <option value="Other">Other</option>
                   </select>
                 </div>
 
@@ -331,36 +255,19 @@ export default function Contact() {
                 {/* Submit Button */}
                 <button 
                   type="submit"
-                  disabled={isSubmitting}
-                  className={`w-full px-6 py-4 text-white font-semibold text-base transition-all shadow-lg hover:shadow-xl ${
-                    isSubmitting 
-                      ? 'bg-gold-500 cursor-not-allowed' 
-                      : 'bg-gold-600 hover:bg-gold-700 hover:scale-[1.02]'
-                  }`}
+                  className="w-full px-6 py-4 bg-gold-600 text-white font-semibold text-base hover:bg-gold-700 transition-all shadow-lg hover:shadow-xl hover:scale-[1.02]"
                 >
-                  {isSubmitting ? (
-                    <span className="flex items-center justify-center">
-                      <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                      </svg>
-                      Sending Message...
-                    </span>
-                  ) : (
-                    <span className="flex items-center justify-center">
-                      <svg className="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-                      </svg>
-                      Send Message
-                    </span>
-                  )}
+                  <span className="flex items-center justify-center">
+                    <svg className="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                    </svg>
+                    Send Message
+                  </span>
                 </button>
 
-                {!isSubmitting && (
-                  <p className="text-xs text-charcoal-600 text-center">
-                    We typically respond within 24 hours during business days.
-                  </p>
-                )}
+                <p className="text-xs text-charcoal-600 text-center">
+                  We typically respond within 24 hours during business days.
+                </p>
               </form>
             </div>
           </motion.div>

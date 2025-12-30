@@ -3,7 +3,6 @@ import { useState } from 'react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { motion } from 'framer-motion';
-import emailjs from '@emailjs/browser';
 
 export default function InternshipPage() {
   const [formData, setFormData] = useState({
@@ -46,106 +45,6 @@ export default function InternshipPage() {
   });
 
   const [sameAddress, setSameAddress] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState('');
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    setSubmitStatus('');
-
-    try {
-      // Initialize EmailJS (replace with your credentials)
-      const result = await emailjs.send(
-        process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || 'YOUR_SERVICE_ID',
-        process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || 'YOUR_TEMPLATE_ID',
-        {
-          // Personal Information
-          fullName: formData.fullName,
-          email: formData.email,
-          phone: formData.phone,
-          dateOfBirth: formData.dateOfBirth,
-          gender: formData.gender,
-          currentAddress: formData.currentAddress,
-          permanentAddress: formData.permanentAddress,
-          
-          // Academic Information
-          currentInstitution: formData.currentInstitution,
-          institutionAddress: formData.institutionAddress,
-          degree: formData.degree,
-          currentYear: formData.currentYear,
-          expectedGraduation: formData.expectedGraduation,
-          cgpa: formData.cgpa,
-          barCouncilRecognized: formData.barCouncilRecognized,
-          
-          // Internship Details
-          preferredDuration: formData.preferredDuration,
-          preferredStartDate: formData.preferredStartDate,
-          areaOfInterest: formData.areaOfInterest,
-          previousInternship: formData.previousInternship,
-          previousInternshipDetails: formData.previousInternshipDetails || 'N/A',
-          availability: formData.availability,
-          
-          // Additional Information
-          skills: formData.skills || 'Not specified',
-          languages: formData.languages,
-          motivation: formData.motivation,
-          
-          // References
-          referenceName: formData.referenceName || 'Not provided',
-          referenceDesignation: formData.referenceDesignation || 'Not provided',
-          referenceContact: formData.referenceContact || 'Not provided',
-          referenceEmail: formData.referenceEmail || 'Not provided',
-        },
-        process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || 'YOUR_PUBLIC_KEY'
-      );
-
-      console.log('Email sent successfully:', result.text);
-      setSubmitStatus('success');
-      
-      // Reset form
-      setFormData({
-        fullName: '',
-        email: '',
-        phone: '',
-        dateOfBirth: '',
-        gender: '',
-        currentAddress: '',
-        permanentAddress: '',
-        currentInstitution: '',
-        institutionAddress: '',
-        degree: '',
-        currentYear: '',
-        expectedGraduation: '',
-        cgpa: '',
-        barCouncilRecognized: '',
-        preferredDuration: '',
-        preferredStartDate: '',
-        areaOfInterest: '',
-        previousInternship: '',
-        previousInternshipDetails: '',
-        skills: '',
-        languages: '',
-        motivation: '',
-        availability: '',
-        referenceName: '',
-        referenceDesignation: '',
-        referenceContact: '',
-        referenceEmail: '',
-      });
-      setSameAddress(false);
-
-      // Auto-hide success message after 5 seconds
-      setTimeout(() => setSubmitStatus(''), 5000);
-      
-    } catch (error) {
-      console.error('Email sending failed:', error);
-      setSubmitStatus('error');
-      setTimeout(() => setSubmitStatus(''), 5000);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -194,49 +93,6 @@ export default function InternshipPage() {
           </div>
         </section>
 
-        {/* Success/Error Messages */}
-        {submitStatus && (
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 mt-8">
-            {submitStatus === 'success' ? (
-              <motion.div
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="bg-green-50 border-l-4 border-green-500 p-6"
-              >
-                <div className="flex items-center">
-                  <svg className="w-6 h-6 text-green-500 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  <div>
-                    <h3 className="text-lg font-semibold text-green-800">Application Submitted Successfully! ✅</h3>
-                    <p className="text-sm text-green-700 mt-1">
-                      Thank you for applying. We've received your application and will review it carefully. We'll contact you within 7-10 business days.
-                    </p>
-                  </div>
-                </div>
-              </motion.div>
-            ) : (
-              <motion.div
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="bg-red-50 border-l-4 border-red-500 p-6"
-              >
-                <div className="flex items-center">
-                  <svg className="w-6 h-6 text-red-500 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  <div>
-                    <h3 className="text-lg font-semibold text-red-800">Submission Failed ❌</h3>
-                    <p className="text-sm text-red-700 mt-1">
-                      Something went wrong. Please try again or contact us directly at <strong>+91 96464 62270</strong>
-                    </p>
-                  </div>
-                </div>
-              </motion.div>
-            )}
-          </div>
-        )}
-
         {/* Application Form */}
         <section className="py-16">
           <div className="max-w-4xl mx-auto px-4 sm:px-6">
@@ -255,7 +111,23 @@ export default function InternshipPage() {
                   </p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-10">
+                {/* NETLIFY FORM - Added data-netlify and other required attributes */}
+                <form 
+                  name="internship"
+                  method="POST"
+                  data-netlify="true"
+                  netlify-honeypot="bot-field"
+                  action="/internship-success"
+                  className="space-y-10"
+                >
+                  {/* Hidden fields for Netlify */}
+                  <input type="hidden" name="form-name" value="internship" />
+                  <p className="hidden">
+                    <label>
+                      Don't fill this out if you're human: <input name="bot-field" />
+                    </label>
+                  </p>
+
                   {/* Personal Information */}
                   <div>
                     <h3 className="text-xl font-serif font-bold text-charcoal-900 mb-6 pb-2 border-b-2 border-gold-600">
@@ -783,30 +655,13 @@ export default function InternshipPage() {
                   <div className="pt-6">
                     <button 
                       type="submit"
-                      disabled={isSubmitting}
-                      className={`w-full px-6 py-4 text-white font-semibold text-base transition-all shadow-lg hover:shadow-xl ${
-                        isSubmitting 
-                          ? 'bg-gold-500 cursor-not-allowed' 
-                          : 'bg-gold-600 hover:bg-gold-700 hover:scale-[1.02]'
-                      }`}
+                      className="w-full px-6 py-4 bg-gold-600 text-white font-semibold text-base transition-all shadow-lg hover:shadow-xl hover:bg-gold-700 hover:scale-[1.02]"
                     >
-                      {isSubmitting ? (
-                        <span className="flex items-center justify-center">
-                          <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                          </svg>
-                          Submitting Application...
-                        </span>
-                      ) : (
-                        'Submit Application'
-                      )}
+                      Submit Application
                     </button>
-                    {!isSubmitting && (
-                      <p className="text-xs text-charcoal-600 text-center mt-4">
-                        We'll review your application and get back to you within 7-10 business days.
-                      </p>
-                    )}
+                    <p className="text-xs text-charcoal-600 text-center mt-4">
+                      We'll review your application and get back to you within 7-10 business days.
+                    </p>
                   </div>
                 </form>
               </div>
