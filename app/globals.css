@@ -1,0 +1,196 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #FFFFFF;
+  color: #1A1A1A;
+}
+
+/* Custom Scrollbar for Modal */
+.overflow-y-auto::-webkit-scrollbar {
+  width: 6px;
+}
+
+.overflow-y-auto::-webkit-scrollbar-track {
+  background: #F8F8F8;
+}
+
+.overflow-y-auto::-webkit-scrollbar-thumb {
+  background: #C5A572;
+  border-radius: 3px;
+}
+
+.overflow-y-auto::-webkit-scrollbar-thumb:hover {
+  background: #B8935E;
+}
+
+/* Ping Animation for Floating Buttons */
+@keyframes ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.3;
+  }
+  75%, 100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+.animate-ping {
+  animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@layer utilities {
+  /* Smooth section transitions */
+  .section-transition {
+    position: relative;
+    transition: background-color 0.6s ease-in-out;
+  }
+  
+  .section-transition::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100px;
+    background: linear-gradient(to bottom, transparent, currentColor);
+    opacity: 0.03;
+    pointer-events: none;
+  }
+
+  /* Apple card with creative animation - SQUARE */
+  .apple-card {
+    position: relative;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    border-radius: 0;
+  }
+  
+  .apple-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  
+  .apple-card:hover {
+    transform: translateY(-12px) rotateX(5deg);
+  }
+  
+  .apple-card:hover::before {
+    opacity: 1;
+  }
+  
+  .apple-card-shadow {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    transition: box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  .apple-card-shadow:hover {
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Service card animation - SQUARE */
+  .service-card {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 0;
+  }
+
+  .service-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: #1A1A1A;
+    transform: translateX(-100%);
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .service-card:hover::after {
+    transform: translateX(0);
+  }
+
+  .service-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    background: #1A1A1A;
+    color: white;
+  }
+
+  .service-card:hover .service-title,
+  .service-card:hover .service-category,
+  .service-card:hover .service-description {
+    color: white;
+  }
+
+  /* Team card creative animation - SQUARE */
+  .team-card {
+    position: relative;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 0;
+  }
+
+  .team-card:hover {
+    transform: translateY(-10px) scale(1.03);
+  }
+
+  .team-card .team-avatar {
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 0;
+  }
+
+  .team-card:hover .team-avatar {
+    transform: scale(1.1) rotate(5deg);
+  }
+
+  /* Social icon hover effect - SQUARE */
+  .social-icon {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 0;
+  }
+
+  .social-icon::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: white;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .social-icon:hover {
+    transform: translateY(-4px);
+  }
+
+  .social-icon:hover::before {
+    transform: translateY(0);
+  }
+
+  .social-icon svg {
+    position: relative;
+    z-index: 1;
+    transition: color 0.3s ease;
+  }
+
+  .social-icon:hover svg {
+    color: #1A1A1A;
+  }
+}
