@@ -15,6 +15,54 @@ export default function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState('');
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setSubmitStatus('');
+
+    try {
+      // Send to Resend API route
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        console.log('Contact form sent successfully:', result);
+        setSubmitStatus('success');
+        
+        // Reset form
+        setFormData({
+          fullName: '',
+          email: '',
+          phone: '',
+          subject: '',
+          legalMatter: '',
+          message: '',
+        });
+
+        // Auto-hide success message after 5 seconds
+        setTimeout(() => setSubmitStatus(''), 5000);
+      } else {
+        console.error('Contact form failed:', result);
+        setSubmitStatus('error');
+        setTimeout(() => setSubmitStatus(''), 5000);
+      }
+      
+    } catch (error) {
+      console.error('Contact form submission error:', error);
+      setSubmitStatus('error');
+      setTimeout(() => setSubmitStatus(''), 5000);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
@@ -116,28 +164,55 @@ export default function Contact() {
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
           >
+            {/* Success/Error Messages */}
+            {submitStatus && (
+              <div className="mb-6">
+                {submitStatus === 'success' ? (
+                  <motion.div
+                    initial={{ opacity: 0, y: -20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="bg-green-50 border-l-4 border-green-500 p-4"
+                  >
+                    <div className="flex items-center">
+                      <svg className="w-5 h-5 text-green-500 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      <div>
+                        <h3 className="text-sm font-semibold text-green-800">Message Sent Successfully! ✅</h3>
+                        <p className="text-xs text-green-700 mt-1">
+                          We'll get back to you within 24 hours.
+                        </p>
+                      </div>
+                    </div>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    initial={{ opacity: 0, y: -20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="bg-red-50 border-l-4 border-red-500 p-4"
+                  >
+                    <div className="flex items-center">
+                      <svg className="w-5 h-5 text-red-500 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      <div>
+                        <h3 className="text-sm font-semibold text-red-800">Submission Failed ❌</h3>
+                        <p className="text-xs text-red-700 mt-1">
+                          Please try again or call us at +91 96464 62270
+                        </p>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </div>
+            )}
+
             <div className="bg-cream p-8 border-l-4 border-gold-600">
               <h3 className="text-2xl font-serif font-bold text-charcoal-900 mb-6">
                 Send us a Message
               </h3>
 
-              {/* Netlify Form - The magic happens with these attributes! */}
-              <form 
-                name="contact"
-                method="POST"
-                data-netlify="true"
-                netlify-honeypot="bot-field"
-                action="/success"
-                className="space-y-5"
-              >
-                {/* Hidden fields for Netlify */}
-                <input type="hidden" name="form-name" value="contact" />
-                <p className="hidden">
-                  <label>
-                    Don't fill this out if you're human: <input name="bot-field" />
-                  </label>
-                </p>
-
+              <form onSubmit={handleSubmit} className="space-y-5">
                 {/* Full Name */}
                 <div>
                   <label className="block text-sm font-semibold text-charcoal-900 mb-2">
@@ -255,19 +330,36 @@ export default function Contact() {
                 {/* Submit Button */}
                 <button 
                   type="submit"
-                  className="w-full px-6 py-4 bg-gold-600 text-white font-semibold text-base hover:bg-gold-700 transition-all shadow-lg hover:shadow-xl hover:scale-[1.02]"
+                  disabled={isSubmitting}
+                  className={`w-full px-6 py-4 text-white font-semibold text-base transition-all shadow-lg hover:shadow-xl ${
+                    isSubmitting 
+                      ? 'bg-gold-500 cursor-not-allowed' 
+                      : 'bg-gold-600 hover:bg-gold-700 hover:scale-[1.02]'
+                  }`}
                 >
-                  <span className="flex items-center justify-center">
-                    <svg className="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-                    </svg>
-                    Send Message
-                  </span>
+                  {isSubmitting ? (
+                    <span className="flex items-center justify-center">
+                      <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      </svg>
+                      Sending Message...
+                    </span>
+                  ) : (
+                    <span className="flex items-center justify-center">
+                      <svg className="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                      </svg>
+                      Send Message
+                    </span>
+                  )}
                 </button>
 
-                <p className="text-xs text-charcoal-600 text-center">
-                  We typically respond within 24 hours during business days.
-                </p>
+                {!isSubmitting && (
+                  <p className="text-xs text-charcoal-600 text-center">
+                    We typically respond within 24 hours during business days.
+                  </p>
+                )}
               </form>
             </div>
           </motion.div>

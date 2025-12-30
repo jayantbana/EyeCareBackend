@@ -45,6 +45,78 @@ export default function InternshipPage() {
   });
 
   const [sameAddress, setSameAddress] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState('');
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setSubmitStatus('');
+
+    try {
+      // Send to Resend API route
+      const response = await fetch('/api/internship', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        console.log('Internship application sent successfully:', result);
+        setSubmitStatus('success');
+        
+        // Reset form
+        setFormData({
+          fullName: '',
+          email: '',
+          phone: '',
+          dateOfBirth: '',
+          gender: '',
+          currentAddress: '',
+          permanentAddress: '',
+          currentInstitution: '',
+          institutionAddress: '',
+          degree: '',
+          currentYear: '',
+          expectedGraduation: '',
+          cgpa: '',
+          barCouncilRecognized: '',
+          preferredDuration: '',
+          preferredStartDate: '',
+          areaOfInterest: '',
+          previousInternship: '',
+          previousInternshipDetails: '',
+          skills: '',
+          languages: '',
+          motivation: '',
+          availability: '',
+          referenceName: '',
+          referenceDesignation: '',
+          referenceContact: '',
+          referenceEmail: '',
+        });
+        setSameAddress(false);
+
+        // Auto-hide success message after 5 seconds
+        setTimeout(() => setSubmitStatus(''), 5000);
+      } else {
+        console.error('Internship application failed:', result);
+        setSubmitStatus('error');
+        setTimeout(() => setSubmitStatus(''), 5000);
+      }
+      
+    } catch (error) {
+      console.error('Internship application submission error:', error);
+      setSubmitStatus('error');
+      setTimeout(() => setSubmitStatus(''), 5000);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -93,6 +165,49 @@ export default function InternshipPage() {
           </div>
         </section>
 
+        {/* Success/Error Messages */}
+        {submitStatus && (
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 mt-8">
+            {submitStatus === 'success' ? (
+              <motion.div
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-green-50 border-l-4 border-green-500 p-6"
+              >
+                <div className="flex items-center">
+                  <svg className="w-6 h-6 text-green-500 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <div>
+                    <h3 className="text-lg font-semibold text-green-800">Application Submitted Successfully! ✅</h3>
+                    <p className="text-sm text-green-700 mt-1">
+                      Thank you for applying. We've received your application and will review it carefully. We'll contact you within 7-10 business days.
+                    </p>
+                  </div>
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-red-50 border-l-4 border-red-500 p-6"
+              >
+                <div className="flex items-center">
+                  <svg className="w-6 h-6 text-red-500 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <div>
+                    <h3 className="text-lg font-semibold text-red-800">Submission Failed ❌</h3>
+                    <p className="text-sm text-red-700 mt-1">
+                      Something went wrong. Please try again or contact us directly at <strong>+91 96464 62270</strong>
+                    </p>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </div>
+        )}
+
         {/* Application Form */}
         <section className="py-16">
           <div className="max-w-4xl mx-auto px-4 sm:px-6">
@@ -111,23 +226,7 @@ export default function InternshipPage() {
                   </p>
                 </div>
 
-                {/* NETLIFY FORM - Added data-netlify and other required attributes */}
-                <form 
-                  name="internship"
-                  method="POST"
-                  data-netlify="true"
-                  netlify-honeypot="bot-field"
-                  action="/internship-success"
-                  className="space-y-10"
-                >
-                  {/* Hidden fields for Netlify */}
-                  <input type="hidden" name="form-name" value="internship" />
-                  <p className="hidden">
-                    <label>
-                      Don't fill this out if you're human: <input name="bot-field" />
-                    </label>
-                  </p>
-
+                <form onSubmit={handleSubmit} className="space-y-10">
                   {/* Personal Information */}
                   <div>
                     <h3 className="text-xl font-serif font-bold text-charcoal-900 mb-6 pb-2 border-b-2 border-gold-600">
@@ -205,10 +304,10 @@ export default function InternshipPage() {
                           className="w-full px-4 py-3 bg-white border border-charcoal-900/20 text-charcoal-900 text-sm focus:outline-none focus:border-gold-600 transition-colors"
                         >
                           <option value="">Select Gender</option>
-                          <option value="male">Male</option>
-                          <option value="female">Female</option>
-                          <option value="other">Other</option>
-                          <option value="prefer-not-to-say">Prefer not to say</option>
+                          <option value="Male">Male</option>
+                          <option value="Female">Female</option>
+                          <option value="Other">Other</option>
+                          <option value="Prefer not to say">Prefer not to say</option>
                         </select>
                       </div>
 
@@ -414,10 +513,10 @@ export default function InternshipPage() {
                           className="w-full px-4 py-3 bg-white border border-charcoal-900/20 text-charcoal-900 text-sm focus:outline-none focus:border-gold-600 transition-colors"
                         >
                           <option value="">Select Duration</option>
-                          <option value="1-month">1 Month</option>
-                          <option value="2-months">2 Months</option>
-                          <option value="3-months">3 Months</option>
-                          <option value="6-months">6 Months</option>
+                          <option value="1 Month">1 Month</option>
+                          <option value="2 Months">2 Months</option>
+                          <option value="3 Months">3 Months</option>
+                          <option value="6 Months">6 Months</option>
                         </select>
                       </div>
 
@@ -447,14 +546,14 @@ export default function InternshipPage() {
                           className="w-full px-4 py-3 bg-white border border-charcoal-900/20 text-charcoal-900 text-sm focus:outline-none focus:border-gold-600 transition-colors"
                         >
                           <option value="">Select Area of Interest</option>
-                          <option value="criminal-defense">Criminal Defense</option>
-                          <option value="ibc-insolvency">IBC & Insolvency</option>
-                          <option value="rera">RERA Matters</option>
-                          <option value="corporate-law">Corporate Law</option>
-                          <option value="civil-litigation">Civil Litigation</option>
-                          <option value="family-law">Family Law</option>
-                          <option value="property-law">Property Law</option>
-                          <option value="general">General Practice</option>
+                          <option value="Criminal Defense">Criminal Defense</option>
+                          <option value="IBC & Insolvency">IBC & Insolvency</option>
+                          <option value="RERA Matters">RERA Matters</option>
+                          <option value="Corporate Law">Corporate Law</option>
+                          <option value="Civil Litigation">Civil Litigation</option>
+                          <option value="Family Law">Family Law</option>
+                          <option value="Property Law">Property Law</option>
+                          <option value="General Practice">General Practice</option>
                         </select>
                       </div>
 
@@ -512,9 +611,9 @@ export default function InternshipPage() {
                           className="w-full px-4 py-3 bg-white border border-charcoal-900/20 text-charcoal-900 text-sm focus:outline-none focus:border-gold-600 transition-colors"
                         >
                           <option value="">Select Availability</option>
-                          <option value="5-days">5 Days (Mon-Fri)</option>
-                          <option value="6-days">6 Days (Mon-Sat)</option>
-                          <option value="flexible">Flexible</option>
+                          <option value="5 Days (Mon-Fri)">5 Days (Mon-Fri)</option>
+                          <option value="6 Days (Mon-Sat)">6 Days (Mon-Sat)</option>
+                          <option value="Flexible">Flexible</option>
                         </select>
                       </div>
                     </div>
@@ -655,13 +754,30 @@ export default function InternshipPage() {
                   <div className="pt-6">
                     <button 
                       type="submit"
-                      className="w-full px-6 py-4 bg-gold-600 text-white font-semibold text-base transition-all shadow-lg hover:shadow-xl hover:bg-gold-700 hover:scale-[1.02]"
+                      disabled={isSubmitting}
+                      className={`w-full px-6 py-4 text-white font-semibold text-base transition-all shadow-lg hover:shadow-xl ${
+                        isSubmitting 
+                          ? 'bg-gold-500 cursor-not-allowed' 
+                          : 'bg-gold-600 hover:bg-gold-700 hover:scale-[1.02]'
+                      }`}
                     >
-                      Submit Application
+                      {isSubmitting ? (
+                        <span className="flex items-center justify-center">
+                          <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                          </svg>
+                          Submitting Application...
+                        </span>
+                      ) : (
+                        'Submit Application'
+                      )}
                     </button>
-                    <p className="text-xs text-charcoal-600 text-center mt-4">
-                      We'll review your application and get back to you within 7-10 business days.
-                    </p>
+                    {!isSubmitting && (
+                      <p className="text-xs text-charcoal-600 text-center mt-4">
+                        We'll review your application and get back to you within 7-10 business days.
+                      </p>
+                    )}
                   </div>
                 </form>
               </div>

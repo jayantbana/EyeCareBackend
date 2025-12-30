@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Form Detection</title>
+</head>
+<body>
+    <!-- Contact Form Detection -->
+    <form name="contact" netlify netlify-honeypot="bot-field" hidden>
+        <input type="text" name="fullName" />
+        <input type="email" name="email" />
+        <input type="tel" name="phone" />
+        <input type="text" name="subject" />
+        <select name="legalMatter">
+            <option value="Criminal Defense">Criminal Defense</option>
+            <option value="IBC & Insolvency">IBC & Insolvency</option>
+            <option value="RERA Matters">RERA Matters</option>
+            <option value="Corporate Law">Corporate Law</option>
+            <option value="Civil Litigation">Civil Litigation</option>
+            <option value="Family Law">Family Law</option>
+            <option value="Property Law">Property Law</option>
+            <option value="General Consultation">General Consultation</option>
+            <option value="Other">Other</option>
+        </select>
+        <textarea name="message"></textarea>
+    </form>
+
+    <!-- Internship Form Detection -->
+    <form name="internship" netlify netlify-honeypot="bot-field" hidden>
+        <input type="text" name="fullName" />
+        <input type="email" name="email" />
+        <input type="tel" name="phone" />
+        <input type="date" name="dateOfBirth" />
+        <select name="gender">
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+        </select>
+        <textarea name="currentAddress"></textarea>
+        <textarea name="permanentAddress"></textarea>
+        <input type="text" name="currentInstitution" />
+        <input type="text" name="institutionAddress" />
+        <select name="degree">
+            <option>BA LLB</option>
+            <option>BBA LLB</option>
+            <option>LLB</option>
+            <option>LLM</option>
+        </select>
+        <select name="currentYear">
+            <option>1st</option>
+            <option>2nd</option>
+            <option>3rd</option>
+            <option>4th</option>
+            <option>5th</option>
+        </select>
+        <input type="month" name="expectedGraduation" />
+        <input type="text" name="cgpa" />
+        <input type="radio" name="barCouncilRecognized" value="yes" />
+        <select name="preferredDuration">
+            <option>1-month</option>
+            <option>2-months</option>
+            <option>3-months</option>
+            <option>6-months</option>
+        </select>
+        <input type="date" name="preferredStartDate" />
+        <select name="areaOfInterest">
+            <option>criminal-defense</option>
+            <option>corporate-law</option>
+        </select>
+        <input type="radio" name="previousInternship" value="yes" />
+        <textarea name="previousInternshipDetails"></textarea>
+        <select name="availability">
+            <option>5-days</option>
+            <option>6-days</option>
+        </select>
+        <textarea name="skills"></textarea>
+        <input type="text" name="languages" />
+        <textarea name="motivation"></textarea>
+        <input type="text" name="referenceName" />
+        <input type="text" name="referenceDesignation" />
+        <input type="tel" name="referenceContact" />
+        <input type="email" name="referenceEmail" />
+    </form>
+</body>
+</html>
